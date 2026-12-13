@@ -71,7 +71,6 @@ form{display:flex;gap:8px;margin-top:12px;flex:none}form input{flex:1;min-width:
   <div class="row"><input id="title" maxlength="30" placeholder="방제: 하고 싶은 말을 적어보세요" autocomplete="off">
   <button class="btn green" id="create">만들기</button></div><div id="err"></div></div>
  <div class="panel"><h2>방 목록</h2><div id="rooms"></div><div id="lstate">서버 연결 중...</div></div>
- <div style="font-size:12px;text-align:center;line-height:1.5">금지어를 쓰면 해당 문장(의심 문구 포함)과 암호화한 접속 식별값이 30일간 보관됩니다.</div>
 </div>
 <div id="chat">
  <div class="bar"><span class="dot" id="dot"></span><span id="state"></span><b id="rt"></b><button class="btn red" id="leave">나가기</button></div>
@@ -82,7 +81,7 @@ form{display:flex;gap:8px;margin-top:12px;flex:none}form input{flex:1;min-width:
 // ★ 서버 배포 후 나온 주소로 바꾸세요. (https 대신 wss, 끝에 /ws)
 const WS_URL='wss://minechat.minechat.workers.dev/ws';
 const $=s=>document.querySelector(s);
-let ws=null,state='lobby',role=null,peer=false,rooms=[],hb=null,retry=0,blocked=false;
+let ws=null,state='lobby',role=null,peer=false,rooms=[],hb=null,retry=0;
 const ERR={rate:'너무 빠르게 보내고 있어요. 잠시 후 다시 시도해주세요.',empty_title:'방제를 입력해주세요.',in_room:'이미 방에 있습니다.',
  too_many:'방이 너무 많습니다. 잠시 후 다시 시도해주세요.',no_room:'방이 없어졌습니다.',full:'이미 가득 찬 방입니다.',no_peer:'아직 상대와 연결되지 않았습니다.'};
 // 내가 만든 방 기억하기 (같은 탭에서 새로고침해도 유지)
@@ -120,7 +119,6 @@ function leaveUI(){state='lobby';role=null;peer=false;$('#chat').style.display='
 function handle(m){switch(m.t){
  case 'rooms':rooms=m.rooms;render();break;
  case 'created':role='host';peer=false;enter(m.title);status(false,'대기 중');sys('방이 만들어졌습니다. 누군가 들어오길 기다리는 중입니다...');break;
- case 'banned':blocked=true;keep(null);leaveUI();$('#err').textContent='금지어 사용이 감지되어 차단되었습니다.';break;
  case 'resumed':{const old=saved?saved.log:[];role='host';peer=m.peer;enter(m.title);if(saved)saved.log=[];old.forEach(a=>line(...a));
   status(peer,peer?'연결됨':'대기 중');sys('다시 연결됐습니다.');break}
  case 'resume_failed':keep(null);$('#err').textContent='이전에 만든 방이 닫혔습니다.';break;
@@ -138,7 +136,7 @@ function connect(){
  $('#lstate').textContent='서버 연결 중...';ws=new WebSocket(WS_URL);
  ws.onopen=()=>{retry=0;if(saved)tx({t:'resume',key:saved.key});$('#lstate').textContent='실시간 연결됨';clearInterval(hb);hb=setInterval(()=>ws.readyState===1&&ws.send('ping'),30000)};
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}handle(m)};
- ws.onclose=()=>{clearInterval(hb);rooms=[];render();if(blocked){$('#lstate').textContent='차단된 상태입니다.';return}$('#lstate').textContent='연결 끊김. 재접속 중...';
+ ws.onclose=()=>{clearInterval(hb);rooms=[];render();$('#lstate').textContent='연결 끊김. 재접속 중...';
   if(state==='chat'){leaveUI();$('#err').textContent='연결이 끊겨 방에서 나왔습니다.'}
   setTimeout(connect,Math.min(1000*2**retry++,15000))}}
 
