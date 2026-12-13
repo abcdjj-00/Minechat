@@ -32,12 +32,17 @@ input:focus{border-color:#333 #ffffa0 #ffffa0 #333}
 .btn:active:not(:disabled){filter:brightness(1.2);box-shadow:inset 3px 3px 0 rgba(0,0,0,.45),inset -3px -3px 0 rgba(255,255,255,.45)}
 .btn:disabled{filter:brightness(.6);cursor:not-allowed}
 .btn.green{background-color:#a6ff6e}.btn.red{background-color:#ff9a9a}
+/* 만들기·입장: 돌 버튼 (무광) */
+#create,#rooms .btn{background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAgCAIAAADbtmxLAAAAhUlEQVR4nO3UMQuAIBCG4QqHElsS/6j/2NkxwcaG1js+Diocvmc8LV5ucM45T5JaqzhPKYlzjfYfzWK6/QMGIQxCGIS4Uop44L0X59q7sm2rad77Jc6H2xCDEAYhDEJcjIfpgxD2j1Iew22IQQiDEAYhTjt4671p7TTdH25DDEIYhDAIuQF7PRNWF+WsxwAAAABJRU5ErkJggg==) 0 0/100% 100% #686868;background-blend-mode:normal;box-shadow:none}
+#create:not(:disabled):hover,#rooms .btn:not(:disabled):hover{filter:none;box-shadow:none;color:#ffffa0}
+#create:not(:disabled):active,#rooms .btn:not(:disabled):active{filter:none;box-shadow:none;transform:translateY(2px)}
 .row{display:flex;gap:8px}.row input{flex:1;min-width:0}.row .btn{flex:none}
 #rooms{max-height:46vh;overflow-y:auto;overscroll-behavior:contain;background:#000;border:3px solid;border-color:#555 #fff #fff #555}
 .room{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:2px solid #333;color:#fff}
 .room .t{flex:1;min-width:0;word-break:break-all}.room .n{color:#aaa;font-size:14px;flex:none}.room .n.full{color:#f55}.room .btn{flex:none}
 @media(hover:hover){.room:hover{background:#222}}
-.empty{padding:20px;text-align:center;color:#aaa}
+#title::placeholder{font-size:var(--ph,16px)}
+.empty{white-space:nowrap;overflow:hidden;padding:20px 6px;text-align:center;color:#aaa}
 #lstate,#err{margin-top:8px;min-height:20px;font-size:14px}#err{color:#a22}
 #chat{display:none;width:100%;max-width:720px;height:100%;max-height:760px;flex-direction:column}
 .bar{display:flex;align-items:center;gap:8px;background:#c6c6c6;border:4px solid;border-color:#fff #555 #555 #fff;
@@ -81,8 +86,17 @@ const ERR={rate:'너무 빠르게 보내고 있어요. 잠시 후 다시 시도�
  too_many:'방이 너무 많습니다. 잠시 후 다시 시도해주세요.',no_room:'방이 없어졌습니다.',full:'이미 가득 찬 방입니다.',no_peer:'아직 상대와 연결되지 않았습니다.'};
 const tx=o=>{if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true}return false};
 
+// 안내 문구가 박스 안에 한 줄로 들어가도록 기기 너비에 맞춰 글자 크기를 조정
+const ctx=document.createElement('canvas').getContext('2d');
+function fitSize(el,text,base){const c=getComputedStyle(el),room=el.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight);
+ ctx.font=c.fontWeight+' '+base+'px '+c.fontFamily;const w=ctx.measureText(text).width;
+ return room>0&&w?Math.min(base,base*room/w*.97):base}
+function fit(){const i=$('#title'),e=$('.empty');
+ i.style.setProperty('--ph',fitSize(i,i.placeholder,16)+'px');
+ if(e){e.style.fontSize='';e.style.fontSize=fitSize(e,e.textContent,parseFloat(getComputedStyle(e).fontSize))+'px'}}
+
 function render(){const box=$('#rooms');box.innerHTML='';
- if(!rooms.length){box.innerHTML='<div class="empty">아직 방이 없습니다. 첫 방을 만들어보세요!</div>';return}
+ if(!rooms.length){box.innerHTML='<div class="empty">아직 방이 없습니다. 첫 방을 만들어보세요!</div>';fit();return}
  for(const r of rooms){const d=document.createElement('div');d.className='room';
   const t=document.createElement('span');t.className='t';t.textContent=r.title;
   const n=document.createElement('span');n.className='n'+(r.full?' full':'');n.textContent=r.full?'2/2':'1/2';
@@ -128,5 +142,7 @@ $('#f').onsubmit=e=>{e.preventDefault();const t=$('#msg').value.trim();if(!t)ret
 (()=>{const r=document.documentElement,vv=window.visualViewport,l=$('#log');
  const set=()=>{r.style.setProperty('--vh',(vv?vv.height:innerHeight)+'px');if(state==='chat'){window.scrollTo(0,0);l.scrollTop=l.scrollHeight}};
  set();addEventListener('resize',set);if(vv){vv.addEventListener('resize',set);vv.addEventListener('scroll',set)}})();
+new ResizeObserver(fit).observe($('#lobby'));
+document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit);
 render();connect();
 </script></body></html>
