@@ -11,13 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
 *{box-sizing:border-box;image-rendering:pixelated;-webkit-tap-highlight-color:transparent}
-:root{--b:72px;--tile-h:80px;--grass-h:calc(var(--tile-h) / 5);--dirt-h:calc(var(--tile-h) * 4 / 5);--vh:100dvh}
-html{margin:0;
- background:
-  url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAIAAABMXPacAAADY0lEQVR42u2dwWoTURSGJ+2kUdMa0pRGYjcWKgVXWgVdKPgArtyLL+GT+QZuRFTcVotW0DQU07TRJiZmGnyB8y9+mDAjft/yZHLnNh/3cs6de6eVh8/vJhHj4e8wvpQuhfHsTxbGV5t1q/0rjcthfDKaJg5pdTmOr6RW/2v1WhjvfxuE8bX1+O/NZhfx75lAoSAAAQgABCAAEPB/kqoP5vN5nKfX4zx9nMXXL4t8vPn5Vxif3hF1wHlcB7S2mmF8dDa26oDZNLOur9ZS63rVf0YAUxACAAEIAAQgAIqoA9Q6e+twFMazzasij56F8QuxDq4KEPWcoN2dxHVDW7Qv6g/196rnECvvjsP4jw2vDmh9HTECmIIAAQgABCAAEFCaOqDxcRh+0Ni5F8aHb96G8U1xg9NL1TBeE9er5wSK017c/2u9ON8/ubFq5fud1lp8477oZ39otcMIYApCACAAAYAABEARdcDtnU74wfFgP4xvi+u3NuLnBC9fx+3o+3p1QNLzrm8dnlt1TzLw+v/h4IgRwBQECEAAIAABgIDS1wEq7z46iePt9Xhd+3v/ZxiX6+kCdV8X+74H8XOOumhH/W7qvns3rzMCmIIAAQgABCAAEFCaOkDlp8mnrpX/Kuq7j+J29l/lkkcr3ov+q3b2zHZUPaR+H1UnMQKYghAACEAAIAABUACVZ49vWV9w83GV/yrcOkPl42p/jtrPs+j+MAKYggABCAAEIAAQUCJSd107r/VxN1929wstOt9XqPqDc8JMQYAABAACEAAIKFMd4Obp7jlYN19WuPv988rr3ecfiVknMQKYghAACEAAIAABUEQd4H4hr/37ibl/X+0vUvXEkwe7VnfUe43a5r4m9zwEI4ApCAGAAAQAAhAABVB58fR+nLcueF+8es+ou+/oSxLXDdtJ1+qP+94k972nqh1GAFMQAgABCAAEIACKqAPUOeG88t9F1wdlw30uwghgCkIAIAABgAAEQAHIfUF5/Z+v7tksvvF8YrXjnkNWdYzaL6T2Bbn7oNz3IzECmIIQAAhAACAAAVBEHbDo/Fqt47vv/3Hv6/4/ALfucfcvMQKYggABCAAEIAAQUKY6wP2CyrvVOribF6tzth1xztZdf1fkta+J8wFMQYAABAACEAAI+Af4C84FKqxEPDf2AAAAAElFTkSuQmCC) 0 0/var(--b) var(--grass-h) repeat-x,
-  url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABQCAIAAABeYuqzAAAB5ElEQVR42u2csUoDQRRFZ8VOtNBAYLUSlICVpEkawcbOyt7WL/BD8i3+gY2V2AYFKxMIJCKKIAjiD7xbXJhhVjynXDaTDYcZ7pt9k2ZydZYi7h9nKQcbg5Pw+uf01hpneLhr3a+eP9c4/e3N8Pri9cO6fy1BVRCAAAQAAhAACPifNJenR0Xz+Mvy3bpf5WiFytcPT/Pw+vFBW+V5mAEsQYAABAACEAAI6BDr7r526f1xxXzl5fHSeV+h6o92h/cBLEGAAAQAAhAACOhOHeDmdJVzc+VlhcrRpXO9+/4jmXUSM4AlCAGAAAQAAhAANeoA9wMqj+fKy2oc1V+k6onz8cB6nJu7aZzfzb4mdR5iIc5DMANYghAACEAAIAABUIHm+mIU59bCffF7va3wutt39JziumE/eeec1e9V/Uiq78gdhxnAEoQAQAACAAEIgBp1gDonnCv/lq4Puob7XoQZwBKEAEAAAgABCIAKyL4gN+8rZm/f8Rf/fFnjuOeQVR2j+oVUX5DbB+X+PxIzgCUIAYAABAACEAA16oDS+Vrt47v//+N+71CMo57HrXvc/iVmAEsQIAABgAAEAAK6VAe4H1C5W+2Du7lYnbNtxTlbd/9dkauvifMBLEGAAAQAAhAACPgD/AIZ9Kj4fLK+wwAAAABJRU5ErkJggg==) 0 var(--grass-h)/var(--b) var(--dirt-h) repeat-x,
-  #6b4a2b;
- -webkit-text-size-adjust:100%}
+:root{--b:72px;--strip-h:90px;--vh:100dvh}
+html{margin:0;background-color:#6b4a2b;background-repeat:repeat-x;background-position:0 0;background-size:var(--b) var(--strip-h);-webkit-text-size-adjust:100%}
 body{margin:0;height:var(--vh);overflow-y:auto;font-family:'Galmuri11','Galmuri9',monospace,sans-serif;font-size:16px;color:#fff;
  display:flex;justify-content:center;
  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
@@ -54,7 +49,7 @@ input:focus{border-color:#333 #ffffa0 #ffffa0 #333}
 form{display:flex;gap:8px;margin-top:12px;flex:none}form input{flex:1;min-width:0}
 ::-webkit-scrollbar{width:12px}::-webkit-scrollbar-thumb{background:#7d7d7d;border:2px solid #000}
 @media(max-width:600px){
- :root{--b:48px;--tile-h:55px}
+ :root{--b:48px;--strip-h:65px}
  body{font-size:15px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
  .title{margin:8px 0 14px}
  .panel{padding:12px;margin-bottom:14px;box-shadow:0 0 0 3px #000}
@@ -133,5 +128,23 @@ $('#f').onsubmit=e=>{e.preventDefault();const t=$('#msg').value.trim();if(!t)ret
 (()=>{const r=document.documentElement,vv=window.visualViewport,l=$('#log');
  const set=()=>{r.style.setProperty('--vh',(vv?vv.height:innerHeight)+'px');if(state==='chat'){window.scrollTo(0,0);l.scrollTop=l.scrollHeight}};
  set();addEventListener('resize',set);if(vv){vv.addEventListener('resize',set);vv.addEventListener('scroll',set)}})();
+
+// 상단 띠: 위 1/5 잔디, 아래 4/5 흙 패턴 생성
+(()=>{const cols=16,rows=20,grassRows=4,c=document.createElement('canvas');
+ c.width=cols;c.height=rows;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
+ const grassPal=['#5d9336','#4a7a2a','#6ca642','#3e6822'];
+ const dirtPal=['#8a5d36','#7a502d','#96673d','#6b4526'];
+ const hash=(x,y)=>Math.abs(Math.sin(x*127.1+y*311.7)*43758.5453)%1;
+ for(let y=0;y<rows;y++){
+  for(let x=0;x<cols;x++){
+   const isGrass=y<grassRows||(y===grassRows&&hash(x,y)>0.55);
+   const pal=isGrass?grassPal:dirtPal;
+   ctx.fillStyle=pal[Math.floor(hash(x,y)*pal.length)];
+   ctx.fillRect(x,y,1,1);
+  }
+ }
+ document.documentElement.style.backgroundImage=`url(${c.toDataURL()})`;
+})();
+
 render();connect();
 </script></body></html>
