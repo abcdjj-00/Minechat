@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
 *{box-sizing:border-box;image-rendering:pixelated;-webkit-tap-highlight-color:transparent}
-:root{--b:72px;--strip-h:90px;--vh:100dvh}
-html{margin:0;background-color:#6b4a2b;background-repeat:repeat-x;background-position:0 0;background-size:var(--b) var(--strip-h);-webkit-text-size-adjust:100%}
+:root{--tile-size:144px;--vh:100dvh}
+html{margin:0;background:#6b4a2b;background-repeat:repeat;background-position:0 0;background-size:var(--tile-size) var(--tile-size);-webkit-text-size-adjust:100%}
 body{margin:0;height:var(--vh);overflow-y:auto;font-family:'Galmuri11','Galmuri9',monospace,sans-serif;font-size:16px;color:#fff;
  display:flex;justify-content:center;
  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
@@ -49,7 +49,7 @@ input:focus{border-color:#333 #ffffa0 #ffffa0 #333}
 form{display:flex;gap:8px;margin-top:12px;flex:none}form input{flex:1;min-width:0}
 ::-webkit-scrollbar{width:12px}::-webkit-scrollbar-thumb{background:#7d7d7d;border:2px solid #000}
 @media(max-width:600px){
- :root{--b:48px;--strip-h:65px}
+ :root{--tile-size:96px}
  body{font-size:15px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
  .title{margin:8px 0 14px}
  .panel{padding:12px;margin-bottom:14px;box-shadow:0 0 0 3px #000}
@@ -129,17 +129,17 @@ $('#f').onsubmit=e=>{e.preventDefault();const t=$('#msg').value.trim();if(!t)ret
  const set=()=>{r.style.setProperty('--vh',(vv?vv.height:innerHeight)+'px');if(state==='chat'){window.scrollTo(0,0);l.scrollTop=l.scrollHeight}};
  set();addEventListener('resize',set);if(vv){vv.addEventListener('resize',set);vv.addEventListener('scroll',set)}})();
 
-// 상단 띠: 위 1/5 잔디, 아래 4/5 흙 패턴 생성
-(()=>{const cols=16,rows=20,grassRows=4,c=document.createElement('canvas');
- c.width=cols;c.height=rows;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
- const grassPal=['#5d9336','#4a7a2a','#6ca642','#3e6822'];
- const dirtPal=['#8a5d36','#7a502d','#96673d','#6b4526'];
- const hash=(x,y)=>Math.abs(Math.sin(x*127.1+y*311.7)*43758.5453)%1;
- for(let y=0;y<rows;y++){
-  for(let x=0;x<cols;x++){
-   const isGrass=y<grassRows||(y===grassRows&&hash(x,y)>0.55);
-   const pal=isGrass?grassPal:dirtPal;
-   ctx.fillStyle=pal[Math.floor(hash(x,y)*pal.length)];
+// 오크 판자 텍스처 타일 패턴 생성 (가로·세로 이어붙이기)
+(()=>{const s=16,c=document.createElement('canvas');c.width=s;c.height=s;
+ const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
+ const pal=['#b89456','#aa864a','#9c783e','#8c6932'];
+ const h=(x,y)=>Math.abs(Math.sin(x*127.1+y*311.7)*43758.5453)%1;
+ for(let y=0;y<s;y++){
+  const seamY=(y%4===0);
+  const shift=(Math.floor(y/4)%2)*4;
+  for(let x=0;x<s;x++){
+   const seamX=((x+shift)%8===0)&&!seamY;
+   ctx.fillStyle=(seamY||seamX)?'#6e4e22':pal[Math.floor(h(x,y)*pal.length)];
    ctx.fillRect(x,y,1,1);
   }
  }
