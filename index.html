@@ -12,7 +12,7 @@
 <style>
 *{box-sizing:border-box;image-rendering:pixelated;-webkit-tap-highlight-color:transparent}
 :root{--tile-size:144px;--vh:100dvh}
-html{margin:0;background:#6b4a2b;background-repeat:repeat;background-position:0 0;background-size:var(--tile-size) var(--tile-size);-webkit-text-size-adjust:100%}
+html{margin:0;background:url('icon-493.png') 0 0 / var(--tile-size) var(--tile-size) repeat #6b4a2b;-webkit-text-size-adjust:100%}
 body{margin:0;height:var(--vh);overflow-y:auto;font-family:'Galmuri11','Galmuri9',monospace,sans-serif;font-size:16px;color:#fff;
  display:flex;justify-content:center;
  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
@@ -128,23 +128,5 @@ $('#f').onsubmit=e=>{e.preventDefault();const t=$('#msg').value.trim();if(!t)ret
 (()=>{const r=document.documentElement,vv=window.visualViewport,l=$('#log');
  const set=()=>{r.style.setProperty('--vh',(vv?vv.height:innerHeight)+'px');if(state==='chat'){window.scrollTo(0,0);l.scrollTop=l.scrollHeight}};
  set();addEventListener('resize',set);if(vv){vv.addEventListener('resize',set);vv.addEventListener('scroll',set)}})();
-
-// 오크 판자 텍스처 타일 패턴 생성 (가로·세로 이어붙이기)
-(()=>{const s=16,c=document.createElement('canvas');c.width=s;c.height=s;
- const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
- const pal=['#b89456','#aa864a','#9c783e','#8c6932'];
- const h=(x,y)=>Math.abs(Math.sin(x*127.1+y*311.7)*43758.5453)%1;
- for(let y=0;y<s;y++){
-  const seamY=(y%4===0);
-  const shift=(Math.floor(y/4)%2)*4;
-  for(let x=0;x<s;x++){
-   const seamX=((x+shift)%8===0)&&!seamY;
-   ctx.fillStyle=(seamY||seamX)?'#6e4e22':pal[Math.floor(h(x,y)*pal.length)];
-   ctx.fillRect(x,y,1,1);
-  }
- }
- document.documentElement.style.backgroundImage=`url(${c.toDataURL()})`;
-})();
-
 render();connect();
 </script></body></html>
