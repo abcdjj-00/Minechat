@@ -84,6 +84,9 @@ const $=s=>document.querySelector(s);
 let ws=null,state='lobby',role=null,peer=false,rooms=[],hb=null,retry=0;
 const ERR={rate:'너무 빠르게 보내고 있어요. 잠시 후 다시 시도해주세요.',empty_title:'방제를 입력해주세요.',in_room:'이미 방에 있습니다.',
  too_many:'방이 너무 많습니다. 잠시 후 다시 시도해주세요.',no_room:'방이 없어졌습니다.',full:'이미 가득 찬 방입니다.',no_peer:'아직 상대와 연결되지 않았습니다.'};
+// 내가 만든 방 기억하기 (같은 탭에서 새로고침해도 유지)
+let saved=null;try{saved=JSON.parse(sessionStorage.getItem('mc_host'))}catch{}
+function keep(v){saved=v;try{v?sessionStorage.setItem('mc_host',JSON.stringify(v)):sessionStorage.removeItem('mc_host')}catch{}}
 const tx=o=>{if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true}return false};
 
 // 안내 문구가 박스 안에 한 줄로 들어가도록 기기 너비에 맞춰 글자 크기를 조정
@@ -106,6 +109,7 @@ function render(){const box=$('#rooms');box.innerHTML='';
 
 function line(cls,name,text){const d=document.createElement('div');d.className=cls;
  if(name){const b=document.createElement('b');b.textContent='<'+name+'> ';d.append(b,document.createTextNode(text))}else d.textContent=text;
+ if(role==='host'&&saved){saved.log.push([cls,name,text]);saved.log=saved.log.slice(-100);keep(saved)}
  const l=$('#log');l.append(d);l.scrollTop=l.scrollHeight}
 const sys=t=>line('sys',null,t);
 function status(on,t){$('#dot').classList.toggle('on',on);$('#state').textContent=t}
@@ -115,17 +119,22 @@ function leaveUI(){state='lobby';role=null;peer=false;$('#chat').style.display='
 function handle(m){switch(m.t){
  case 'rooms':rooms=m.rooms;render();break;
  case 'created':role='host';peer=false;enter(m.title);status(false,'대기 중');sys('방이 만들어졌습니다. 누군가 들어오길 기다리는 중입니다...');break;
+ case 'resumed':{const old=saved?saved.log:[];role='host';peer=m.peer;enter(m.title);if(saved)saved.log=[];old.forEach(a=>line(...a));
+  status(peer,peer?'연결됨':'대기 중');sys('다시 연결됐습니다.');break}
+ case 'resume_failed':keep(null);$('#err').textContent='이전에 만든 방이 닫혔습니다.';break;
+ case 'host_away':peer=false;status(false,'재접속 대기');sys('방장의 연결이 끊겼습니다. 잠시 기다려주세요...');break;
+ case 'host_back':peer=true;status(true,'연결됨');sys('방장이 다시 연결됐습니다.');break;
  case 'joined':role='guest';peer=true;enter(m.title);status(true,'연결됨');sys('입장했습니다. 익명의 방장과 대화하세요.');break;
  case 'guest_joined':peer=true;status(true,'연결됨');sys('익명이 입장했습니다.');break;
  case 'peer_left':peer=false;status(false,'대기 중');sys('익명이 나갔습니다. 다른 사람을 기다립니다...');break;
- case 'host_left':peer=false;role='closed';status(false,'끊김');sys('방장이 방을 닫았습니다. 나가기를 눌러주세요.');break;
+ case 'host_left':keep(null);peer=false;role='closed';status(false,'끊김');sys('방장이 방을 닫았습니다. 나가기를 눌러주세요.');break;
  case 'msg':line('you','익명',m.text);break;
  case 'error':{const t=ERR[m.code]||'오류가 발생했습니다.';state==='chat'?sys(t):$('#err').textContent=t}}}
 
 function connect(){
  if(WS_URL.includes('여기에')){$('#lstate').textContent='서버 주소(WS_URL)를 먼저 설정해주세요.';return}
  $('#lstate').textContent='서버 연결 중...';ws=new WebSocket(WS_URL);
- ws.onopen=()=>{retry=0;$('#lstate').textContent='실시간 연결됨';clearInterval(hb);hb=setInterval(()=>ws.readyState===1&&ws.send('ping'),30000)};
+ ws.onopen=()=>{retry=0;if(saved)tx({t:'resume',key:saved.key});$('#lstate').textContent='실시간 연결됨';clearInterval(hb);hb=setInterval(()=>ws.readyState===1&&ws.send('ping'),30000)};
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}handle(m)};
  ws.onclose=()=>{clearInterval(hb);rooms=[];render();$('#lstate').textContent='연결 끊김. 재접속 중...';
   if(state==='chat'){leaveUI();$('#err').textContent='연결이 끊겨 방에서 나왔습니다.'}
@@ -133,9 +142,11 @@ function connect(){
 
 function createRoom(){const title=$('#title').value.trim();
  if(!title)return $('#err').textContent=ERR.empty_title;$('#err').textContent='';
- if(!tx({t:'create',title}))return $('#err').textContent='서버에 연결되지 않았습니다.';$('#title').value=''}
+ const key=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+ keep({key,log:[]});
+ if(!tx({t:'create',title,key}))return $('#err').textContent='서버에 연결되지 않았습니다.';$('#title').value=''}
 $('#create').onclick=createRoom;$('#title').onkeydown=e=>{if(e.key==='Enter')createRoom()};
-$('#leave').onclick=()=>{tx({t:'leave'});leaveUI()};
+$('#leave').onclick=()=>{keep(null);tx({t:'leave'});leaveUI()};
 $('#f').onsubmit=e=>{e.preventDefault();const t=$('#msg').value.trim();if(!t)return;
  if(!peer)return sys('아직 상대와 연결되지 않았습니다.');
  if(tx({t:'msg',text:t})){line('me','나',t);$('#msg').value=''}};
